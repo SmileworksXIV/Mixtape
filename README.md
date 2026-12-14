@@ -1,3 +1,5 @@
+<img src="Mixtape/images/icon.png" alt="Mixtape icon" width="128">
+
 # Mixtape
 
 Save, apply, and share Orchestrion playlists for your estates! Compatible with FFXIV Dalamud.
