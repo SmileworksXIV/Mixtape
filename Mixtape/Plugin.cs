@@ -1,3 +1,4 @@
+using System;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.Command;
@@ -40,6 +41,7 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        DateOlderPlaylists();
 
         Tracks.Load(DataManager, Log);
         Applier = new Applier(GameGui, Log, AddonLifecycle, Tracks);
@@ -72,6 +74,29 @@ public sealed class Plugin : IDalamudPlugin
 
         Applier.Dispose();
         windows.RemoveAllWindows();
+    }
+
+    /// <summary>
+    /// Playlists saved before their date was kept get one now, a second apart in the
+    /// order they were saved in, so sorting by date leaves them as they were.
+    /// </summary>
+    private void DateOlderPlaylists()
+    {
+        var stamp = DateTime.UtcNow.AddSeconds(-Config.Playlists.Count);
+        var changed = false;
+
+        foreach (var list in Config.Playlists)
+        {
+            if (list.CreatedUtc == null)
+            {
+                list.CreatedUtc = stamp;
+                changed = true;
+            }
+
+            stamp = stamp.AddSeconds(1);
+        }
+
+        if (changed) Config.Save(PluginInterface);
     }
 
     private void Register(string name, string help)

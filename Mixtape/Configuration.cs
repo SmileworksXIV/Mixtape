@@ -11,8 +11,19 @@ public sealed class Playlist
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>When it was made. Playlists from before this was kept are dated in their saved order.</summary>
+    public DateTime? CreatedUtc { get; set; }
+
     /// <summary>Rows of the game's Orchestrion sheet.</summary>
     public List<uint> Tracks { get; set; } = new();
+}
+
+/// <summary>How the list of playlists is ordered. Custom is the order you drag them into.</summary>
+public enum PlaylistSort
+{
+    Custom,
+    Alphabetical,
+    DateCreated,
 }
 
 /// <summary>
@@ -24,6 +35,11 @@ public class Configuration : IPluginConfiguration
     public int Version { get; set; } = 1;
 
     public List<Playlist> Playlists { get; set; } = new();
+
+    public PlaylistSort Sort { get; set; } = PlaylistSort.Custom;
+
+    /// <summary>Rolls marked as favorites, by their row in the game's Orchestrion sheet.</summary>
+    public HashSet<uint> Favorites { get; set; } = new();
 
     /// <summary>Only list rolls this character has.</summary>
     public bool OwnedOnly { get; set; } = true;

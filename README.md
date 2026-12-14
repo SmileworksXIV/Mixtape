@@ -7,7 +7,8 @@ Save, apply, and share Orchestrion playlists for your estates! Compatible with F
 Features:
 
 - Create, save, edit and organize Orchestrion playlists.
-- Apply saved Orchestrion playlists directly to an Orchestrion with one click.
+- Apply saved Orchestrion playlists directly to an Orchestrion with a single click.
+- Add songs to "Favorites."
 - Share playlists between friends with codes.
 
 Only works within estates where you have editing access to the Orchestrion.
