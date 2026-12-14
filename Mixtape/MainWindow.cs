@@ -64,9 +64,24 @@ public sealed class MainWindow : Window
     // Counts changes to the favorites, so the song list knows to rebuild.
     private int favoritesRev;
 
-    // The library list, rebuilt only when what it depends on changes.
+    // The library list and the text of each row, rebuilt only when what they depend on changes.
     private List<Track> shown = new();
-    private string shownKey = string.Empty;
+    private readonly List<string> shownLabels = new();
+    private (uint Category, int Expansion, string Search, bool OwnedOnly, int Owned, int Favorites) shownKey;
+    private bool shownBuilt;
+
+    // The playlists in the order shown, re-sorted only after something is saved.
+    private List<Playlist> view = new();
+    private int viewRev = -1;
+    private PlaylistSort viewSort;
+    private int saveRev;
+
+    private static readonly PlaylistSort[] SortOptions =
+        { PlaylistSort.Alphabetical, PlaylistSort.DateCreated, PlaylistSort.Custom };
+
+    // A five-pointed star one unit across its points, going round from the top:
+    // point, notch, point, notch...
+    private static readonly Vector2[] StarShape = BuildStar();
     private DateTime ownedCheckedUtc = DateTime.MinValue;
     private readonly HashSet<uint> owned = new();
 
@@ -96,7 +111,29 @@ public sealed class MainWindow : Window
         };
     }
 
-    private Playlist? Selected => Cfg.Playlists.FirstOrDefault(p => p.Id == selectedId);
+    private Playlist? Selected
+    {
+        get
+        {
+            foreach (var p in Cfg.Playlists)
+                if (p.Id == selectedId) return p;
+
+            return null;
+        }
+    }
+
+    private static Vector2[] BuildStar()
+    {
+        var shape = new Vector2[10];
+        for (var k = 0; k < 10; k++)
+        {
+            var angle = (-MathF.PI / 2f) + (k * MathF.PI / 5f);
+            var reach = k % 2 == 0 ? 1f : 0.42f;
+            shape[k] = new Vector2(MathF.Cos(angle) * reach, MathF.Sin(angle) * reach);
+        }
+
+        return shape;
+    }
 
     /// <summary>Opens the window and puts it next to the game's Playlist Editor.</summary>
     public void OpenBeside()
@@ -160,17 +197,9 @@ public sealed class MainWindow : Window
         var hovered = ImGui.IsItemHovered();
 
         var centre = min + new Vector2(size * 0.5f, size * 0.54f);
-        var outer = size * 0.5f;
-        var inner = outer * 0.42f;
 
-        // Ten corners, going round from the top: point, notch, point, notch...
         Span<Vector2> at = stackalloc Vector2[10];
-        for (var k = 0; k < 10; k++)
-        {
-            var angle = (-MathF.PI / 2f) + (k * MathF.PI / 5f);
-            var reach = k % 2 == 0 ? outer : inner;
-            at[k] = centre + new Vector2(MathF.Cos(angle) * reach, MathF.Sin(angle) * reach);
-        }
+        for (var k = 0; k < 10; k++) at[k] = centre + (StarShape[k] * (size * 0.5f));
 
         var draw = ImGui.GetWindowDrawList();
 
@@ -229,7 +258,11 @@ public sealed class MainWindow : Window
         placed = true;
     }
 
-    private void Save() => Cfg.Save(Plugin.PluginInterface);
+    private void Save()
+    {
+        saveRev++;
+        Cfg.Save(Plugin.PluginInterface);
+    }
 
     public override void Draw()
     {
@@ -267,7 +300,7 @@ public sealed class MainWindow : Window
         ImGui.SetNextItemWidth(-1);
         if (ImGui.BeginCombo("##mixsort", $"Sort by: {SortName(Cfg.Sort)}"))
         {
-            foreach (var option in new[] { PlaylistSort.Alphabetical, PlaylistSort.DateCreated, PlaylistSort.Custom })
+            foreach (var option in SortOptions)
             {
                 if (!ImGui.Selectable(SortName(option), option == Cfg.Sort)) continue;
 
@@ -281,14 +314,20 @@ public sealed class MainWindow : Window
         ImGui.Separator();
 
         var custom = Cfg.Sort == PlaylistSort.Custom;
-        List<Playlist> view = Cfg.Sort switch
+
+        if (viewRev != saveRev || viewSort != Cfg.Sort)
         {
-            PlaylistSort.Alphabetical => Cfg.Playlists
-                .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
-            PlaylistSort.DateCreated => Cfg.Playlists
-                .OrderByDescending(p => p.CreatedUtc ?? DateTime.MinValue).ToList(),
-            _ => Cfg.Playlists,
-        };
+            viewRev = saveRev;
+            viewSort = Cfg.Sort;
+            view = Cfg.Sort switch
+            {
+                PlaylistSort.Alphabetical => Cfg.Playlists
+                    .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+                PlaylistSort.DateCreated => Cfg.Playlists
+                    .OrderByDescending(p => p.CreatedUtc ?? DateTime.MinValue).ToList(),
+                _ => Cfg.Playlists,
+            };
+        }
 
         var swap = (From: -1, To: -1);
 
@@ -389,12 +428,17 @@ public sealed class MainWindow : Window
         DrawImport();
     }
 
-    /// <summary>Takes a pasted share code and adds the playlist it holds.</summary>
-    /// <summary>The name of the category picked on the right. Empty before the list has been read.</summary>
-    private string CategoryName() =>
-        category == FavoritesId ? "Favorites"
-            : category == AllId ? "All"
-            : plugin.Tracks.Categories.FirstOrDefault(c => c.Id == category).Name ?? string.Empty;
+    /// <summary>The name of the category picked on the right. Empty when it is not one the game has.</summary>
+    private string CategoryName()
+    {
+        if (category == FavoritesId) return "Favorites";
+        if (category == AllId) return "All";
+
+        foreach (var (id, name) in plugin.Tracks.Categories)
+            if (id == category) return name;
+
+        return string.Empty;
+    }
 
     /// <summary>What Randomize is drawing from, in words: "Stormblood Trials", "Favorites", "mix".</summary>
     private string RandomSource(string picked)
@@ -469,6 +513,7 @@ public sealed class MainWindow : Window
         return inCategory.FirstOrDefault(t => t.Number != "-" && label.Contains(t.Number)) ?? inCategory[0];
     }
 
+    /// <summary>Takes a pasted share code and adds the playlist it holds.</summary>
     private void DrawImport()
     {
         if (!ImGui.BeginPopup(ImportPopup)) return;
@@ -709,12 +754,9 @@ public sealed class MainWindow : Window
         {
             ownedCheckedUtc = now;
 
-            var before = owned.Count;
             owned.Clear();
             foreach (var t in plugin.Tracks.All)
                 if (Tracks.Owned(t.Id)) owned.Add(t.Id);
-
-            if (owned.Count != before) shownKey = string.Empty;
         }
 
         return owned.Contains(id);
@@ -731,10 +773,8 @@ public sealed class MainWindow : Window
             return;
         }
 
-        if (category != FavoritesId && category != AllId && categories.All(c => c.Id != category))
-            category = categories[0].Id;
-
-        var favorites = category == FavoritesId;
+        // Before a category is picked, or if the game drops one: start on the first.
+        if (CategoryName().Length == 0) category = categories[0].Id;
 
         // Two lists and the search box. With room, all three share a line. Without, the
         // lists share one line (or take one each) and the search box gets its own, so the
@@ -750,7 +790,7 @@ public sealed class MainWindow : Window
         if (ImGui.BeginCombo("##mixcategory", CategoryName()))
         {
             if (ImGui.Selectable("All", category == AllId)) category = AllId;
-            if (ImGui.Selectable("Favorites", favorites)) category = FavoritesId;
+            if (ImGui.Selectable("Favorites", category == FavoritesId)) category = FavoritesId;
 
             foreach (var (id, name) in categories)
                 if (ImGui.Selectable(name, id == category)) category = id;
@@ -792,10 +832,11 @@ public sealed class MainWindow : Window
         IsOwned(0);
 
         var searching = !string.IsNullOrWhiteSpace(search);
-        var key = $"{category}|{expansion}|{search}|{Cfg.OwnedOnly}|{owned.Count}|{favoritesRev}";
+        var key = (category, expansion, search, Cfg.OwnedOnly, owned.Count, favoritesRev);
 
-        if (key != shownKey)
+        if (!shownBuilt || key != shownKey)
         {
+            shownBuilt = true;
             shownKey = key;
             var needle = search.Trim();
 
@@ -805,6 +846,13 @@ public sealed class MainWindow : Window
                     : InCategory(t))
                 .Where(t => !Cfg.OwnedOnly || owned.Contains(t.Id))
                 .ToList();
+
+            // Each row's text is made here once, not again on every frame.
+            var withCategory = searching || category == FavoritesId || category == AllId;
+
+            shownLabels.Clear();
+            foreach (var t in shown)
+                shownLabels.Add(withCategory ? $"{t.Number}  {t.Name}  ({t.Category})" : $"{t.Number}  {t.Name}");
         }
 
         if (shown.Count == 0)
@@ -819,18 +867,18 @@ public sealed class MainWindow : Window
 
         if (!ImGui.BeginChild("##mixrolls")) { ImGui.EndChild(); return; }
 
-        foreach (var t in shown)
+        for (var i = 0; i < shown.Count; i++)
         {
+            var t = shown[i];
             var has = owned.Contains(t.Id);
             var on = list != null && list.Tracks.Contains(t.Id);
-            var label = searching || category == FavoritesId || category == AllId
-                ? $"{t.Number}  {t.Name}  ({t.Category})"
-                : $"{t.Number}  {t.Name}";
 
             // A filled gold star when it is a favorite; press to change that.
             var favorite = Cfg.Favorites.Contains(t.Id);
 
-            var toggled = StarButton($"##mixfav{t.Id}", favorite);
+            // The roll's number tells this row's star and name apart from every other row's.
+            ImGui.PushID((int)t.Id);
+            var toggled = StarButton("##fav", favorite);
 
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip(favorite ? "A favorite. Press to take it off the Favorites list."
@@ -848,8 +896,9 @@ public sealed class MainWindow : Window
             var tinted = !has || favorite;
 
             if (tinted) ImGui.PushStyleColor(ImGuiCol.Text, has ? Gold : Muted);
-            var clicked = ImGui.Selectable($"{label}###mixroll{t.Id}", on);
+            var clicked = ImGui.Selectable(shownLabels[i], on);
             if (tinted) ImGui.PopStyleColor();
+            ImGui.PopID();
 
             if (ImGui.IsItemHovered())
             {
