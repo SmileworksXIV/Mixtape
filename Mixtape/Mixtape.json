@@ -1,0 +1,19 @@
+{
+  "Name": "Mixtape",
+  "InternalName": "Mixtape",
+  "Author": "Smileworks",
+  "Punchline": "Saved playlists for your estate's orchestrion.",
+  "Description": "Build orchestrion playlists from the rolls you own, keep them, and fill the game's Playlist Editor with one.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "housing",
+    "orchestrion",
+    "music",
+    "playlist"
+  ],
+  "CategoryTags": [
+    "utility"
+  ],
+  "LoadPriority": 0
+}

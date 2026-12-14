@@ -1,0 +1,27 @@
+[
+  {
+    "Author": "Smileworks",
+    "Name": "Mixtape",
+    "InternalName": "Mixtape",
+    "AssemblyVersion": "1.0.0.0",
+    "Punchline": "Saved playlists for your estate's orchestrion.",
+    "Description": "Build orchestrion playlists from the rolls you own, keep them, and fill the game's Playlist Editor with one.",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "RepoUrl": "https://github.com/SmileworksXIV/Mixtape",
+    "IconUrl": "https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/icon.png",
+    "DownloadLinkInstall": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
+    "DownloadCount": 0,
+    "LastUpdate": 1797218243,
+    "Tags": [
+      "housing",
+      "orchestrion",
+      "music",
+      "playlist"
+    ]
+  }
+]

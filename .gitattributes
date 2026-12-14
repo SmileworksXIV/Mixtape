@@ -1,0 +1,4 @@
+# Store text with LF in the repository; check it out in whatever the platform uses.
+* text=auto
+
+*.png binary
