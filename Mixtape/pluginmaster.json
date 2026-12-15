@@ -12,11 +12,16 @@
     "IsTestingExclusive": false,
     "RepoUrl": "https://github.com/SmileworksXIV/Mixtape",
     "IconUrl": "https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/icon.png",
+    "ImageUrls": [
+      "https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/image1.png",
+      "https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/image2.png",
+      "https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/image3.png"
+    ],
     "DownloadLinkInstall": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
     "DownloadLinkUpdate": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
     "DownloadLinkTesting": "https://github.com/SmileworksXIV/Mixtape/releases/download/1.0.0.0/latest.zip",
     "DownloadCount": 0,
-    "LastUpdate": 1797283940,
+    "LastUpdate": 1797301246,
     "Tags": [
       "housing",
       "orchestrion",
