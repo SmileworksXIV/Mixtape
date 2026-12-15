@@ -1,4 +1,4 @@
-<img src="Mixtape/images/icon.png" alt="Mixtape icon" width="128">
+<img src="https://raw.githubusercontent.com/SmileworksXIV/Mixtape/main/Mixtape/images/icon.png" alt="Mixtape icon" width="128">
 
 # Mixtape
 
@@ -6,9 +6,9 @@ Save, apply, and share Orchestrion playlists for your estates! Compatible with F
 
 Features:
 
-- Create, save, edit and organize Orchestrion playlists.
+- Create, save, edit and organize Orchestrion playlists. 
 - Apply saved Orchestrion playlists directly to an Orchestrion with a single click.
-- Add songs to "Favorites."
+- Add songs to favorites. 
 - Sort songs by favorites and expansion released.
 - Share playlists between friends with codes.
 
