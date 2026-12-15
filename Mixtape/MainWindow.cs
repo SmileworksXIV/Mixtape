@@ -975,7 +975,7 @@ public sealed class MainWindow : Window
         if (applier.Status.Length > 0)
         {
             ImGui.SameLine();
-            ImGui.TextColored(applier.Failed ? Warn : applier.Running ? Muted : Good, applier.Status);
+            ImGui.TextColored(applier.Failed ? Warn : Muted, applier.Status);
         }
     }
 

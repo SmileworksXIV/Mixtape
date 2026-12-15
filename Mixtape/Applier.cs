@@ -419,7 +419,7 @@ public sealed unsafe class Applier : IDisposable
                 }
 
                 step = Step.Idle;
-                Status = "Filled in. Check the editor, then press its save button to keep it.";
+                Status = string.Empty;
                 log.Information($"[Mixtape] Apply: {wanted.Count} wanted, {picks} picked, {clears} cleared.");
                 return;
 
