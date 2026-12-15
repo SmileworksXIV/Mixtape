@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <Version>1.1.0.0</Version>
-    <Description>Build orchestrion playlists, keep them, and fill the game's Playlist Editor with one.</Description>
+    <Description>Save, apply, and share Orchestrion playlists for your estates!</Description>
     <AssemblyName>Mixtape</AssemblyName>
     <RootNamespace>Mixtape</RootNamespace>
     <Nullable>enable</Nullable>
